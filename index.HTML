@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALPHA — Business Performance</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #000;
+      --positive: #22c55e;
+      --negative: #ef4444;
+      --border: #e5e7eb;
+      --shadow: rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Inter", sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      color: var(--text);
+    }
+
+    .dashboard {
+      width: 1000px;
+      max-width: 95%;
+      background: var(--card);
+      border-radius: 22px;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
+      padding: 40px;
+      transition: all 0.4s ease;
+      border: 1px solid var(--border);
+    }
+
+    .dashboard:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.12);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+    }
+
+    .logo {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #000, #22c55e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .team {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .sub {
+      font-size: 15px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .chart-container {
+      background: linear-gradient(180deg, #ffffff, #f9fafb);
+      border-radius: 18px;
+      box-shadow: inset 0 0 15px rgba(0,0,0,0.05);
+      height: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 35px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 20px;
+    }
+
+    .box {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.06);
+      border: 1px solid #eee;
+      transition: 0.25s ease;
+    }
+
+    .box:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+    }
+
+    .label {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .value {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .positive {
+      color: var(--positive);
+    }
+
+    .negative {
+      color: var(--negative);
+    }
+
+    .final {
+      margin-top: 35px;
+      padding: 25px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #22c55e0d, #22c55e20);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 5px solid var(--positive);
+      box-shadow: 0 5px 20px rgba(34,197,94,0.08);
+    }
+
+    .amount {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--positive);
+    }
+
+    .performance {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <header>
+      <div>
+        <div class="logo">ALPHA</div>
+        <div class="team">Business Report — Saif Wael · Hany Adel · Omar Ansary</div>
+      </div>
+      <div class="sub" id="date"></div>
+    </header>
+
+    <div class="chart-container">
+      <canvas id="profitChart"></canvas>
+    </div>
+
+    <div class="stats">
+      <div class="box">
+        <div class="label">Sales Change</div>
+        <div class="value negative">-12,450 EGP</div>
+      </div>
+      <div class="box">
+        <div class="label">Unexpected Expenses</div>
+        <div class="value negative">-8,900 EGP</div>
+      </div>
+      <div class="box">
+        <div class="label">Core Revenue</div>
+        <div class="value">58,720 EGP</div>
+      </div>
+      <div class="box">
+        <div class="label">Active Clients</div>
+        <div class="value">1,248</div>
+      </div>
+      <div class="box">
+        <div class="label">Avg Order Value</div>
+        <div class="value">842 EGP</div>
+      </div>
+      <div class="box">
+        <div class="label">Monthly Growth</div>
+        <div class="value positive">+14.2%</div>
+      </div>
+    </div>
+
+    <div class="final">
+      <div>
+        <div class="label">Approximate Profit</div>
+        <div class="amount" id="profit">--</div>
+      </div>
+      <div class="performance" id="status">Performance: Stable</div>
+    </div>
+
+    <footer>© 2025 ALPHA Analytics</footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    // date
+    const d = new Date();
+    document.getElementById("date").textContent = d.toLocaleDateString("en-GB");
+
+    // chart
+    const ctx = document.getElementById('profitChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+        datasets: [{
+          label: 'Profit',
+          data: [12000, 19000, 15000, 22000, 28000, 35000, 40000],
+          borderColor: '#22c55e',
+          backgroundColor: 'rgba(34,197,94,0.2)',
+          fill: true,
+          tension: 0.4,
+          borderWidth: 3,
+          pointRadius: 5,
+          pointBackgroundColor: '#22c55e',
+          pointHoverRadius: 7,
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { color: '#e5e7eb' }
+          },
+          x: {
+            grid: { display: false }
+          }
+        },
+        plugins: {
+          legend: { display: false },
+        }
+      }
+    });
+
+    // animate profit number
+    function animateNumber(id, to, duration = 1000, suffix = " EGP") {
+      const el = document.getElementById(id);
+      let start = 0;
+      const step = to / (duration / 16);
+      function update() {
+        start += step;
+        if (start >= to) start = to;
+        el.textContent = Math.round(start).toLocaleString() + suffix;
+        if (start < to) requestAnimationFrame(update);
+      }
+      update();
+    }
+
+    const profitVal = 250000 + Math.round(Math.random() * 1000 - 500);
+    animateNumber("profit", profitVal, 1500);
+
+    const status = document.getElementById("status");
+    status.textContent = profitVal > 249500 ? "Performance: Excellent" : "Performance: Improving";
+  </script>
+</body>
+</html>
